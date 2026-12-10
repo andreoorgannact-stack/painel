@@ -173,7 +173,7 @@
         <div class="logo"><img class="logoG" alt="" width="32" height="46"></div>
         <div>
           <h1>Pedidos de Amostras e Pagamentos 2026</h1>
-          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 10/12/2026 09:42</p>
+          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 10/12/2026 10:56</p>
         </div>
       </div>
       <nav class="tabs">
@@ -567,7 +567,7 @@ var DATA = null;
       }
 
       // ---------- Página 2: bonificações ----------
-      var ORIG_B = 'BONIFICAÇÃO';
+      var ORIG_B = 'BONIFICAÇÃO'; var LIM_MES = 1500; // gasto mensal acima disso fica em vermelho
 
       function soma(a) {
         var t = 0;
@@ -619,7 +619,7 @@ var DATA = null;
           return '<tr class="cl' + (c === i ? ' sel' : '') + '" onclick="selCT(' + i + ')">' +
             '<td class="w"><b>' + b[0] + '</b></td>' +
             '<td class="n">' + brl(b[1]) + '</td>' +
-            M.map(function (m, k) {return '<td class="n">' + vz(b[2][k] || 0) + '</td>';}).join('') +
+            M.map(function (m, k) {return '<td class="n"' + ((b[2][k] || 0) > LIM_MES ? ' style="color:#d92d20"' : '') + '>' + vz(b[2][k] || 0) + '</td>';}).join('') +
             '<td class="n"><b>' + brl(g) + '</b></td>' +
             '<td class="n">' + sinal(b[1] - g) + '</td>' +
             '<td class="w">' + barra(b[1] ? g / b[1] : 0) + '</td>' +
