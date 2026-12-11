@@ -173,7 +173,7 @@
         <div class="logo"><img class="logoG" alt="" width="32" height="46"></div>
         <div>
           <h1>Pedidos de Amostras e Pagamentos 2026</h1>
-          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 10/12/2026 10:56</p>
+          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 11/12/2026 10:13</p>
         </div>
       </div>
       <nav class="tabs">
@@ -620,7 +620,7 @@ var DATA = null;
             '<td class="w"><b>' + b[0] + '</b></td>' +
             '<td class="n">' + brl(b[1]) + '</td>' +
             M.map(function (m, k) {return '<td class="n"' + ((b[2][k] || 0) > LIM_MES ? ' style="color:#d92d20"' : '') + '>' + vz(b[2][k] || 0) + '</td>';}).join('') +
-            '<td class="n"><b>' + brl(g) + '</b></td>' +
+            '<td class="n"' + (g > b[1] ? ' style="color:#d92d20"' : '') + '><b>' + brl(g) + '</b></td>' +
             '<td class="n">' + sinal(b[1] - g) + '</td>' +
             '<td class="w">' + barra(b[1] ? g / b[1] : 0) + '</td>' +
             '</tr>';
