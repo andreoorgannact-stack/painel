@@ -173,7 +173,7 @@
         <div class="logo"><img class="logoG" alt="" width="32" height="46"></div>
         <div>
           <h1>Pedidos de Amostras e Pagamentos 2026</h1>
-          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 14/12/2026 10:55</p>
+          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 14/12/2026 13:43</p>
         </div>
       </div>
       <nav class="tabs">
@@ -216,6 +216,7 @@
           <button class="btn btn-p" onclick="limpar()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Limpar</button>
           <button class="btn btn-o" onclick="baixarExcel()" title="Baixa os pedidos filtrados em planilha"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><rect x="8" y="12" width="8" height="6"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="8" y1="15" x2="16" y2="15"/></svg>Baixar Excel</button>
           <button class="btn btn-o" onclick="baixarPDF()" title="Baixa os pedidos filtrados em PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>PDF</button>
+          <button class="btn btn-o" onclick="baixarZIP()" title="Baixa um ZIP com um PDF para cada distribuidora dos pedidos filtrados"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>PDF por distribuidora</button>
         </div>
       </aside>
       <div class="conteudo">
@@ -414,8 +415,8 @@ var DATA = null;
       }
 
       // ---------- Exportação (CSV, impressão, PDF) ----------
-      function nomeArq(ext) {
-        var d = +$('fD').value, o = +$('fO').value, m = +$('fM').value;
+      function nomeArq(ext, dd) {
+        var d = dd === undefined ? +$('fD').value : dd, o = +$('fO').value, m = +$('fM').value;
         var h = new Date();
         var n = 'Relatorio de Pedidos_' + (d < 0 ? 'TODAS' : D[d]) + '_' + (o < 0 ? 'TODOS' : O[o]) + (m < 0 ? '' : '_' + M[m]) +
           '_' + ('0' + h.getDate()).slice(-2) + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + h.getFullYear();
@@ -496,7 +497,10 @@ var DATA = null;
         carregarJS(PDF_LIBS[0], function () {carregarJS(PDF_LIBS[1], gerarPDF);});
       }
 
-      function gerarPDF() {
+      function gerarPDF() {montarPDF(LF, filtrosTxt()).save(nomeArq('.pdf'));}
+
+      // monta o PDF de uma lista de pedidos (usado no PDF normal e no ZIP por distribuidora)
+      function montarPDF(LF, ftxt) {
         var doc = new window.jspdf.jsPDF({orientation: 'landscape', unit: 'pt', format: 'a4'});
         var TU = 0, TV = 0;
         doc.setFontSize(14);
@@ -504,7 +508,7 @@ var DATA = null;
         doc.text('Pedidos de Amostras e Pagamentos 2026', 30, 36);
         doc.setFontSize(9);
         doc.setTextColor(60, 60, 60);
-        doc.text(doc.splitTextToSize(filtrosTxt(), 780), 30, 52);
+        doc.text(doc.splitTextToSize(ftxt, 780), 30, 52);
 
         var body = LF.map(function (r) {
           TU += r[8];
@@ -532,7 +536,41 @@ var DATA = null;
             doc.text('Página ' + pg, doc.internal.pageSize.getWidth() - 70, doc.internal.pageSize.getHeight() - 15);
           }
         });
-        doc.save(nomeArq('.pdf'));
+        return doc;
+      }
+
+      // ---------- ZIP: um PDF por distribuidora ----------
+      var ZIP_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+
+      function baixarZIP() {
+        if (!LF.length) {alert('Nenhum pedido para os filtros atuais.'); return;}
+        function temPDF() {return window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable;}
+        function zip() {if (window.JSZip) gerarZIP(); else carregarJS(ZIP_LIB, gerarZIP);}
+        if (temPDF()) {zip(); return;}
+        carregarJS(PDF_LIBS[0], function () {carregarJS(PDF_LIBS[1], zip);});
+      }
+
+      function gerarZIP() {
+        var G = {}, ord = [], usados = {}, z = new window.JSZip();
+        LF.forEach(function (r) {
+          if (!G[r[3]]) {G[r[3]] = []; ord.push(r[3]);}
+          G[r[3]].push(r);
+        });
+        ord.sort(function (a, b) {return D[a] < D[b] ? -1 : D[a] > D[b] ? 1 : 0;});
+        ord.forEach(function (d) {
+          var n = nomeArq('.pdf', d);
+          if (usados[n]) {usados[n]++; n = n.replace(/\.pdf$/, ' (' + usados[n] + ').pdf');} else usados[n] = 1;
+          var ft = filtrosTxt().replace(/Distribuidora: [^|]*/, 'Distribuidora: ' + D[d] + '  ');
+          z.file(n, montarPDF(G[d], ft).output('blob'));
+        });
+        z.generateAsync({type: 'blob'}).then(function (b) {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(b);
+          a.download = nomeArq('', -1).replace('_TODAS', '') + '_por distribuidora (' + ord.length + ').zip';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {URL.revokeObjectURL(a.href); a.remove();}, 500);
+        });
       }
 
       function iniciar1() {
