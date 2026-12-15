@@ -173,7 +173,7 @@
         <div class="logo"><img class="logoG" alt="" width="32" height="46"></div>
         <div>
           <h1>Pedidos de Amostras e Pagamentos 2026</h1>
-          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 15/12/2026 18:11</p>
+          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 15/12/2026 18:14</p>
         </div>
       </div>
       <nav class="tabs">
@@ -189,20 +189,20 @@
           <div class="busca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="fB" placeholder="Nº ou nome do produto" /></div>
         </div>
         <div>
-          <label>Mês</label>
-          <select id="fM"></select>
+          <label>Distribuidora</label>
+          <select id="fD"></select>
         </div>
         <div>
-          <label>Tipo</label>
-          <select id="fO"></select>
+          <label>Mês</label>
+          <select id="fM"></select>
         </div>
         <div>
           <label>Coordenador</label>
           <select id="fC"></select>
         </div>
         <div>
-          <label>Distribuidora</label>
-          <select id="fD"></select>
+          <label>Tipo</label>
+          <select id="fO"></select>
         </div>
         <div>
           <label>Status</label>
@@ -425,7 +425,7 @@ var DATA = null;
 
       function filtrosTxt() {
         var t = [];
-        [['fM', 'Mês'], ['fO', 'Tipo'], ['fC', 'Coordenador'], ['fD', 'Distribuidora'], ['fS', 'Status']].forEach(function (f) {
+        [['fD', 'Distribuidora'], ['fM', 'Mês'], ['fC', 'Coordenador'], ['fO', 'Tipo'], ['fS', 'Status']].forEach(function (f) {
           var e = $(f[0]);
           t.push(f[1] + ': ' + e.options[e.selectedIndex].text);
         });
