@@ -173,7 +173,7 @@
         <div class="logo"><img class="logoG" alt="" width="32" height="46"></div>
         <div>
           <h1>Pedidos de Amostras e Pagamentos 2026</h1>
-          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 15/12/2026 18:14</p>
+          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 15/12/2026 18:18</p>
         </div>
       </div>
       <nav class="tabs">
@@ -336,21 +336,41 @@ var DATA = null;
         sel.value = (keep && ok) ? cur : '-1';
       }
 
+      // filtros conectados: cada lista mostra só as opções que têm pedido com os outros filtros escolhidos
       function distOpts() {
-        var c = +$('fC').value;
-        var s = [];
-        R.forEach(function (r) {
-          if ((c < 0 || r[2] === c) && s.indexOf(r[3]) < 0) s.push(r[3]);
-        });
-        s.sort(function (a, b) {return D[a] < D[b] ? -1 : 1;});
-        fill($('fD'), s.map(function (i) {return [i, D[i]];}), true);
+        var f = {m: +$('fM').value, o: +$('fO').value, c: +$('fC').value, d: +$('fD').value, s: +$('fS').value};
+        function passa(r, sem) {
+          return (sem === 'm' || f.m < 0 || r[0] === f.m) &&
+            (sem === 'o' || f.o < 0 || r[1] === f.o) &&
+            (sem === 'c' || f.c < 0 || r[2] === f.c) &&
+            (sem === 'd' || f.d < 0 || r[3] === f.d) &&
+            (f.s < 0 || (f.s === 1) === (r[6] !== ''));
+        }
+        function lista(sem, k) {
+          var s = [];
+          R.forEach(function (r) {if (passa(r, sem) && s.indexOf(r[k]) < 0) s.push(r[k]);});
+          return s;
+        }
+        function porNome(N) {return function (a, b) {return N[a] < N[b] ? -1 : N[a] > N[b] ? 1 : 0;};}
+        fill($('fD'), lista('d', 3).sort(porNome(D)).map(function (i) {return [i, D[i]];}), true);
+        fill($('fM'), lista('m', 0).sort(function (a, b) {return a - b;}).map(function (i) {return [i, M[i]];}), true);
+        fill($('fC'), lista('c', 2).sort(porNome(C)).map(function (i) {return [i, C[i]];}), true);
+        fill($('fO'), lista('o', 1).sort(function (a, b) {return a - b;}).map(function (i) {return [i, O[i]];}), true);
       }
 
+
+
+
+
+
+
+
+
       function limpar() {
-        ['fM', 'fO', 'fC', 'fS'].forEach(function (id) {$(id).value = '-1';});
+        ['fM', 'fO', 'fC', 'fD', 'fS'].forEach(function (id) {$(id).value = '-1';});
         $('fB').value = '';
         distOpts();
-        $('fD').value = '-1';
+
         render();
       }
 
@@ -588,9 +608,9 @@ var DATA = null;
         fill($('fC'), C.map(function (t, i) {return [i, t];}));
         distOpts();
 
-        ['fM', 'fO', 'fD', 'fS'].forEach(function (id) {$(id).onchange = render;});
+        ['fM', 'fO', 'fC', 'fD', 'fS'].forEach(function (id) {$(id).onchange = function () {distOpts(); render();};});
         $('fB').oninput = render;
-        $('fC').onchange = function () {distOpts(); render();};
+
 
         var ths = document.querySelectorAll ? document.querySelectorAll('th[data-k]') : [];
         for (var i = 0; i < ths.length; i++) {
