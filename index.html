@@ -47,10 +47,10 @@
       .resumo > div { display: flex; flex-direction: column; gap: 4px; padding: 2px 30px; border-left: 1px solid var(--bd); font-size: 12px; font-weight: 500; color: var(--mu); }
       .resumo > div:first-child { padding-left: 0; border-left: 0; }
       .resumo b { font-size: 20px; font-weight: 700; color: var(--nv); }
-      .resumo.tipos { padding-top: 10px; padding-bottom: 10px; }
-      .resumo.tipos b { font-size: 17px; }
-      .resumo.tipos small { font-size: 11px; font-weight: 500; color: var(--mu); }
-      .resumo.tipos .tt { justify-content: center; font-weight: 700; color: var(--nv); text-transform: uppercase; }
+      #rT > div { display: flex; flex-direction: column; gap: 4px; padding: 2px 30px; border-left: 1px solid var(--bd); font-size: 12px; font-weight: 500; color: var(--mu); }
+      #rT b { font-size: 20px; font-weight: 700; color: var(--nv); }
+      #rT small { font-size: 11px; color: var(--mu); }
+      #rT .tt { justify-content: center; padding-left: 30px; border-left: 2px solid var(--nv); font-size: 11px; font-weight: 700; color: var(--nv); text-transform: uppercase; }
       .pinfo { display: none; font-size: 13px; }
       /* ---------- Tabelas ---------- */
       .card { overflow: auto; max-height: calc(100vh - 300px); min-height: 320px; }
@@ -133,6 +133,8 @@
         #fl.aberto { display: flex; }
         .resumo > div { padding: 6px 14px; }
         .resumo b { font-size: 17px; }
+        #rT > div { padding: 6px 14px; }
+        #rT b { font-size: 17px; }
         .card { max-height: none; }
       }
       /* ---------- Impressão ---------- */
@@ -177,7 +179,7 @@
         <div class="logo"><img class="logoG" alt="" width="32" height="46"></div>
         <div>
           <h1>Pedidos de Amostras e Pagamentos 2026</h1>
-          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 16/12/2026 10:57</p>
+          <p>Fonte: PAINEL COORDENADORES.xlsx - aba BASE CONSOLIDADA - atualizado em 16/12/2026 11:01</p>
         </div>
       </div>
       <nav class="tabs">
@@ -229,10 +231,10 @@
           <div>Pedidos<b id="rP"></b></div>
           <div>Entregues<b id="rE"></b></div>
           <div>Pendentes<b id="rN"></b></div>
-          <div>Unidades<b id="rU"></b></div>
+
           <div>Valor total<b id="rV"></b></div>
+          <div id="rT" style="display: contents"></div>
         </div>
-        <div class="painel resumo tipos" id="rT"></div>
         <div class="painel card">
           <table>
             <thead>
@@ -415,7 +417,7 @@ var DATA = null;
         $('rP').textContent = fmt(F.length);
         $('rE').textContent = fmt(E);
         $('rN').textContent = fmt(F.length - E);
-        $('rU').textContent = fmt(U);
+
         $('rV').textContent = brl(V);
 
         // faixa por tipo: Amostra, Pagamento (ajuda de custo) e Bonificação, com os filtros atuais (menos o filtro de Tipo)
